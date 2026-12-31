@@ -1,7 +1,7 @@
 # SpendLog — Decisions and progress
 
 Last updated: 2027-01-01
-Authoritative product specification: ../plan.md (revision 1.1, including reference SQL).
+Authoritative product specification: ../plan.md (revision 1.2, including reference SQL).
 Project: C:\D\SpendLog. IDE: Android Studio.
 
 ## T01 — Requirements and technical baseline
@@ -10,17 +10,17 @@ Project: C:\D\SpendLog. IDE: Android Studio.
 
 | Subtask | Status | Evidence / next action |
 |---|---|---|
-| T01.1 Device and SDK baseline | IN_PROGRESS | User reports Android 17. Project currently compiles/targets API 37, minSdk 24. Proposed product minimum is API 30; verify physical device via ADB and align during foundation. |
-| T01.2 Toolchain, dependencies and licenses | IN_PROGRESS | Generated Android Studio starter builds. Keep observed versions; pin the Compose compiler, BOM, KSP/Room and security/OCR dependencies after compatibility and license checks. |
-| T01.3 Threat model and schema review | IN_PROGRESS | Reference ledger schema and acceptance rules in plan.md; database encryption and bundled OCR candidates documented below. Prototype required before claiming release security or offline OCR. |
-| T01.4 Repository and documentation | IN_PROGRESS | Existing Git repository on master; 37 untracked files before these notes, no staged or unstaged tracked changes reported. Plan present and progress record created. Initial commit not performed; review starter and ignore rules first. |
+| T01.1 Device and SDK baseline | BLOCKED (physical check only) | Android 17 user-reported; API 37 compile/target and minimum API 30 configured, IDE build passes. ADB lists no device; connect and authorize a phone for SDK verification. |
+| T01.2 Toolchain, dependencies and licenses | IN_PROGRESS | AGP/Gradle/JBR baseline verified; dependency candidates and privacy/licensing choices documented below. Exact compiler/KSP and transitive dependency resolution still pending the T03 integration check. |
+| T01.3 Threat model and schema review | VERIFIED (specification review) | Reference SQL and ledger contracts reviewed against domain invariants; security and OCR implementation proof remains T03/T11–T13. |
+| T01.4 Repository and documentation | VERIFIED | Initial local commit 17bd139 appeared during the session. README, Gradle helper, ignore rules and updated plan are tracked; Git author configured, no other outstanding changes at review. |
 
 ### Verified starter configuration
 
 - Root project: SpendLog; module: app; namespace/application ID: com.example.spendlog (generated; confirm final ID before first release).
 - Android Gradle plugin: 9.5.3; Gradle wrapper: 9.6.0 with distribution SHA-256.
-- Java source/target compatibility: 11; daemon JVM criteria: 25. Actual daemon/runtime not separately inspected.
-- Current compile SDK and target SDK: 37; current min SDK: 24.
+- Java source/target compatibility: 11; verified Gradle launcher and daemon use Android Studio JetBrains JDK 25.0.4.1. Gradle's embedded Kotlin 2.3.21 is not proof of the AGP Kotlin compiler version.
+- Current compile SDK and target SDK: 37; min SDK aligned to 30 (Android 11); build passed after alignment.
 - Starter dependencies: Core KTX 1.20.0, AppCompat 1.6.1, Material 1.10.0, JUnit 4.13.2, AndroidX test ext JUnit 1.3.0, Espresso 3.7.0.
 - Kotlin support is built into AGP 9.x; do not blindly apply an additional Kotlin Android plugin. Compose compiler plugin and UI dependencies still need configuration.
 - No launcher activity declared in manifest; no functional UI implemented yet.
@@ -31,7 +31,7 @@ Project: C:\D\SpendLog. IDE: Android Studio.
 
 - Keep native Kotlin + Compose Material 3. Select mutually compatible stable Compose compiler/AGP/KSP versions based on the actual installed toolchain; do not upgrade the successful starter unnecessarily.
 - Room plus modern SQLCipher for Android is the candidate encrypted SQLite implementation. Validate Room adapter compatibility, native library ABI/page size, key lifecycle and licensing before marking encryption complete.
-- Offline receipt text recognition: bundled ML Kit text recognition, not the dynamically downloaded Play Services variant. Confirm no unexpected network permission, test a fresh install in airplane mode; no auto-save from OCR.
+- Offline receipt recognition: **Tesseract4Android with bundled English traineddata** is the primary candidate (optional Hindi later). ML Kit has been excluded because its published privacy terms describe metrics and occasional server contact, conflicting with zero telemetry. No runtime downloads. Validate native ABI/page alignment, APK size, model checksums, license notices and offline receipt quality before adoption.
 - Store amounts in signed native/base minor units with checked arithmetic, rate snapshots and atomic ledger legs as specified in plan.md.
 - Preserve user-owned starter files and do not change signing/package identity without review.
 
@@ -39,6 +39,36 @@ References:
 - https://developer.android.com/build/migrate-to-built-in-kotlin
 - https://github.com/sqlcipher/sqlcipher-android
 - https://developers.google.com/ml-kit/vision/text-recognition/v2/android
+- https://developers.google.com/ml-kit/terms
+- https://github.com/adaptech-cz/Tesseract4Android
+- https://github.com/tesseract-ocr/tessdata_fast
+- https://developer.android.com/develop/ui/compose/bom
+- https://developer.android.com/jetpack/androidx/releases/room
+- https://github.com/sqlcipher/sqlcipher-android/blob/master/LICENSE
+
+### T01 dependency and security review
+
+| Component | Baseline selection / license action | Acceptance check |
+|---|---|---|
+| AGP / Gradle | Keep 9.5.3 / 9.6.0 and wrapper checksum | IDE build and wrapper --version verified |
+| Kotlin / Compose | AGP built-in Kotlin; compiler plugin must match actual Kotlin compiler, not Gradle embedded Kotlin. Candidate Compose BOM 2026.09.00, stable Material 3; AndroidX license notices | Verify resolved catalog with T03 compile + UI test |
+| Room / KSP | Candidate Room 2.8.5 with KSP and exported schema; no destructive fallback | Verify compatible KSP and encrypted adapter with migration test |
+| SQLCipher | Community Android candidate 4.22.0; upstream BSD-style license requires notices, inspect packaged transitive licenses | Test Room 2 SupportOpenHelperFactory, keystore-wrapped key, native ABI and encrypted file |
+| OCR | Tesseract4Android / tessdata_fast English, Apache-2.0 upstream; audit bundled native components separately | Pin artifact/checksum and license inventory, test native library alignment and airplane-mode receipt recognition; no remote metrics |
+| Other app components | Activity/Navigation Compose, Lifecycle, Coroutines, Hilt, DataStore, CameraX, WorkManager, AndroidX Biometric; local PdfDocument/SAF/Keystore | Pin only approved dependencies when introduced; record direct/transitive versions and notices, manifest and traffic audit |
+
+Version candidates are documented sources, not yet installed or resolved in this project. The successful starter remains on its existing toolchain. No paid/runtime service planned. Reject dynamic versions, unverified dependencies, or telemetry SDKs. Native dependencies need 16 KB page size/ABI smoke tests. No need to fetch unapproved dependencies during this baseline milestone.
+
+### Ledger schema / threat review
+
+- Reference SQL already passed the golden SQLite test in the specification preparation. It is not a Room migration. Enforce account-leg cardinality/sign/currency, category kind and hierarchy, refund limits and original valuation, matching linked transfer fee, recurrence identity and occurrence state through atomic domain-service writes; SQL alone cannot enforce cross-table invariants.
+- Check date parsing, UUID/decimal rate bounds, aggregate overflow, budget scope overlap and restore/deletion dependencies before commit. Add negative tests; never silently cascade away financial history.
+- Device sandbox and encrypted database/receipts, Keystore key lifecycle, no Internet permission or telemetry (including transitive dependencies), explicit backup/restore only, secure notification/widget/lock paths. Disable default OS backup and audit extraction rules at T03 before storage begins.
+- Backup replacement must be staged, authenticated, bounded and rollback-safe. No passwords or real financial fixtures in source/Git. No security or release claim until physical/airplane-mode testing.
+
+### Reproducible development baseline
+
+Created README.md and scripts/gradle-local.ps1. The helper discovers Android Studio's JBR when JAVA_HOME is unset, without persistent environment changes. The CLI wrapper can run while Android Studio is open. Root ignore rules now exclude IDE-local config, build artifacts, local signing keys/passwords, personal backups and local expense data; retain only synthetic fixtures.
 
 ### Verification history
 
@@ -47,12 +77,19 @@ References:
 | 2027-01-01 | Android Studio IDE build of unchanged starter | PASS; isSuccess=true, problems=[] |
 | 2027-01-01 | Project tree and Git status | PASS; plan.md exists, Gradle app scaffold present; existing Git repository, initial files untracked |
 | 2027-01-01 | Inspect source manifest, app Gradle, version catalog and wrapper | PASS; mismatches recorded above |
+| 2027-01-01 | Git log and physical device discovery | Initial branch has no commits; adb devices reports no connected device |
+| 2027-01-01 | Gradle wrapper with Android Studio JBR | PASS; Gradle 9.6.0, JBR 25.0.4.1; no global JAVA_HOME change |
+| 2027-01-01 | Pre-alignment CLI unit tests and assembleDebug --offline | PASS; BUILD SUCCESSFUL, cached/up-to-date tasks. Combined lint run timed out, lint result unverified. |
+| 2027-01-01 | Android Studio build after SDK minimum changed to 30 | PASS; isSuccess=true, problems=[] |
+| 2027-01-01 | PowerShell helper unit-test/debug build after SDK alignment | Helper invoked Gradle and unit test task reached UP-TO-DATE; command timed out during packaging. Final CLI exit and lint still unverified. IDE build above passed. |
+| 2027-01-01 | PowerShell helper --version; Git ignore checks | PASS; helper exited zero using bundled JBR. Local properties, IDE config, build directory, signing key, test private DB/backup/export paths correctly ignored. |
+| 2027-01-01 | Git baseline review | Initial commit 17bd139, tracked README/plan/helper/app Gradle/progress; only progress record modified before this update. |
 
 No domain, database, security, Compose UI or Android device tests have been executed in this project yet.
 
 ## Next
 
-1. Finish T01: verify physical device/SDK, settle minimum SDK and permanent application ID, establish dependency/license inventory and Git baseline.
+1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
 2. T02: original Midnight Ledger design tokens and screen prototype review.
 3. T03: Compose foundation, navigation, privacy-safe manifest/storage and encrypted DB proof of concept. Build and test after each accepted change.
 
