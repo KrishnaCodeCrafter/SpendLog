@@ -6,6 +6,10 @@ SpendLog is a native Android, private, offline personal finance app in developme
 
 - [Product and architecture plan](plan.md)
 - [Decisions and progress](specification/DECISIONS_AND_PROGRESS.md)
+- [Midnight Ledger review prototype](specification/design/prototype.html) — open locally in a browser, no server; sample data only.
+- [Design system](specification/design/DESIGN_SYSTEM.md) and [47 screen wireframes](specification/design/SCREEN_WIREFRAMES.md).
+
+For the T02 prototype review, use the screen picker, theme toggle, 200% text toggle and reset demo. Verify the calculator → history → analytics → daily-average flow. The prototype is HTML for review only, not the native app. Optional behavior checks: `node specification/design/prototype.test.cjs` and `.\specification\design\browser-qa.ps1` (Edge required).
 
 ## Local development
 

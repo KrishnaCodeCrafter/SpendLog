@@ -87,10 +87,31 @@ Created README.md and scripts/gradle-local.ps1. The helper discovers Android Stu
 
 No domain, database, security, Compose UI or Android device tests have been executed in this project yet.
 
+## T02 — Design system and screen prototypes
+
+**Status: IN_PROGRESS — awaiting user visual approval (T02.5).**
+
+| Subtask | Status | Evidence |
+|---|---|---|
+| T02.1 Midnight Ledger design tokens | VERIFIED (design baseline) | specification/design/DESIGN_SYSTEM.md; AMOLED/light tokens, typography, geometry, components, contrast pairs and state rules documented. |
+| T02.2 Screen wireframes S01–S47 | VERIFIED (design scope) | SCREEN_WIREFRAMES.md and 47 distinct prototype routes; 18 interactive/higher-fidelity screens, 29 structural wireframes. |
+| T02.3 Clickable entry → history → analytics | VERIFIED (prototype) | prototype.html: calculator, save, category/account, expense/income/transfer, history, period analytics, daily average, drill-down, delete/restore; synthetic in-memory ledger only. |
+| T02.4 Empty/error/large-font states | VERIFIED (prototype review) | Empty/retry demo, 200% text and both themes; document permission/destructive/archived/lock states; sample contrast review, browser checks and visual inspection. Native TalkBack/layout audit pending later phases. |
+| T02.5 User approval | BLOCKED (user review) | Open specification/design/prototype.html locally and approve or request changes. No native UI implementation until reviewed. |
+
+### T02 verification on 2027-01-01
+
+- Node prototype smoke suite: eight groups passed on both scratch and connected Windows project.
+- Microsoft Edge headless final QA: 57 assertions passed, including 47 route horizontal fits, click calculator/save/history/analytics/averages, narrow-shell fit and footer non-overlap. Reproducible browser-qa.ps1 supplied.
+- Re-ran the checked-in PowerShell browser QA script: PASS, 57 assertions (ASCII Unicode escapes preserve currency string checks in Windows PowerShell). Android Studio build after design-file edits: PASS, isSuccess=true, problems=[].
+- Inspected dark home, entry and light analytics screenshots. Corrected narrow review controls and sticky Save overlay; final entry has numeric keypad before optional notes, separate Save footer. Longer screens intentionally scroll.
+- Demo date 31 December 2026; golden fixture gross ₹1,100, refunds ₹100, net ₹1,000, average ₹32.26 over 31 days. Record ₹250 → net ₹1,250 and average ₹40.32; weekly example includes zero-spend elapsed days. No real data, persistence, backend, OCR, security lock, import/export or native app logic.
+- No Gradle dependency, Android app code, or package/signing identity modifications in T02.
+
 ## Next
 
 1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
-2. T02: original Midnight Ledger design tokens and screen prototype review.
+2. T02.5: user reviews Midnight Ledger prototype and approves or requests refinements.
 3. T03: Compose foundation, navigation, privacy-safe manifest/storage and encrypted DB proof of concept. Build and test after each accepted change.
 
-All other milestones T02–T16 remain PLANNED. Do not mark them verified without evidence.
+T03–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open; user may review the T02 prototype before connecting a phone.
