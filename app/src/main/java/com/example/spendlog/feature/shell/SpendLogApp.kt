@@ -1,6 +1,5 @@
 package com.example.spendlog.feature.shell
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.spendlog.core.designsystem.SpendLogTheme
 
 internal enum class Destination(val title: String, val symbol: String) {
@@ -25,18 +29,27 @@ private val tabs = listOf(Destination.HOME, Destination.HISTORY, Destination.ADD
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SpendLogApp(onAppearanceChanged: (Boolean) -> Unit = {}) {
-    var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
-    var dark by rememberSaveable { mutableStateOf(true) }
+fun SpendLogApp(
+    dark: Boolean,
+    appearanceError: Boolean,
+    onDarkChanged: (Boolean) -> Unit,
+    onAppearanceChanged: (Boolean) -> Unit = {}
+) {
+    val navController = rememberNavController()
+    val entry by navController.currentBackStackEntryAsState()
+    val destination = Destination.entries.firstOrNull { it.name == entry?.destination?.route }
+        ?: Destination.HOME
     SideEffect { onAppearanceChanged(dark) }
-    var previous by rememberSaveable { mutableStateOf(Destination.HOME) }
     fun navigate(target: Destination) {
-        if (target != destination) {
-            previous = if (destination in tabs && destination != Destination.ADD) destination else Destination.HOME
-            destination = target
+        if (target == destination) return
+        navController.navigate(target.name) {
+            launchSingleTop = true
+            if (target in tabs && target != Destination.ADD) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                restoreState = true
+            }
         }
     }
-    BackHandler(destination != Destination.HOME) { destination = previous; previous = Destination.HOME }
     SpendLogTheme(dark) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
@@ -63,10 +76,14 @@ fun SpendLogApp(onAppearanceChanged: (Boolean) -> Unit = {}) {
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)
-                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                when (destination) {
+            NavHost(navController, startDestination = Destination.HOME.name,
+                modifier = Modifier.fillMaxSize().padding(padding)) {
+                Destination.entries.forEach { route ->
+                    composable(route.name) {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            when (route) {
                     Destination.HOME -> {
                         Text("Your money, in focus", style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.SemiBold)
@@ -110,10 +127,16 @@ fun SpendLogApp(onAppearanceChanged: (Boolean) -> Unit = {}) {
                                     Text("AMOLED dark", style = MaterialTheme.typography.titleMedium)
                                     Text(if (dark) "Midnight Ledger" else "Light mode", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Switch(checked = dark, onCheckedChange = { dark = it })
+                                Switch(checked = dark, onCheckedChange = onDarkChanged)
                             }
                         }
+                        if (appearanceError) {
+                            Text("Could not save appearance. Please try again.", color = MaterialTheme.colorScheme.error)
+                        }
                         Panel("Privacy", "Offline by design", "No login or server. Local encrypted storage and optional device lock are pending implementation.")
+                    }
+                            }
+                        }
                     }
                 }
             }

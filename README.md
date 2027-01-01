@@ -23,7 +23,14 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     ```
 
    First dependency resolution may require internet access on the development machine; omit --offline only when acquiring approved build dependencies. This does not permit Internet access in the app.
-3. For device tests, connect an approved Android phone via USB, enable developer options and USB debugging, and accept the connection prompt. Do not uninstall or reset any device containing real expenses. The Compose launcher now contains a preliminary navigation shell and empty screens; financial persistence and transaction entry remain disabled until the ledger is ready.
+3. For device tests, start the configured Android emulator or connect an approved Android phone via USB, enable developer options and USB debugging, and accept the connection prompt. Do not uninstall or reset any device containing real expenses. The Compose launcher now uses Navigation Compose and empty screens; financial persistence and transaction entry remain disabled until the encrypted ledger is ready.
+
+    ```powershell
+    .\scripts\gradle-local.ps1 :app:assembleDebug :app:assembleDebugAndroidTest --offline
+    .\scripts\gradle-local.ps1 :app:connectedDebugAndroidTest --offline
+    ```
+
+    For the connected Gradle task, ensure only the intended test device is attached. Device tests use synthetic fixtures. To run the assembled APKs on the already-booted API 37 emulator in airplane mode, use `.\scripts\test-emulator.ps1 -Serial emulator-5554` (replace serial with the actual emulator serial); the script restores the previous network setting.
 4. Audit source privacy policy and, after assembling the app, the merged manifest:
 
     ```powershell

@@ -114,10 +114,10 @@ No domain, database, security, Compose UI or Android device tests have been exec
 
 | Subtask | Status | Evidence / remaining work |
 |---|---|---|
-| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Existing single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3 and Activity Compose 1.8.2. SDK 37/37/30 retained; full dependency locking and additional integrations pending. |
-| T03.2 Compose theme/navigation/DI | PARTIAL — shell built | Native MainActivity, Midnight Ledger dark/light tokens, preliminary in-memory navigation, Home/History/Add/Analytics/Budgets/Accounts/Settings empty surfaces. Navigation Compose, Hilt, full design coverage, persistent appearance preferences and native UI verification remain pending. |
-| T03.3 Lock shell/encrypted Room feasibility | PLANNED | No financial storage or lock claims. Prove encrypted Room and Keystore on Android before storing transactions. |
-| T03.4 CI/reproducible tasks | PARTIAL | Existing PowerShell Gradle helper, offline rebuild and privacy audit script. CI, lint, app-specific UI/instrumentation tests and dependency locks pending. |
+| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3, Activity Compose 1.8.2, Navigation Compose 2.9.8, Hilt 2.59.2/KSP 2.3.6, DataStore 1.2.1. Java 17 target; SDK 37/37/30 retained; dependency locks and Room/SQLCipher integration pending. |
+| T03.2 Compose theme/navigation/DI | VERIFIED (foundation scope) | Native NavHost, Hilt Application/Activity injection, DataStore appearance preference, Midnight Ledger dark/light theme; empty Home/History/Add/Analytics/Budgets/Accounts/Settings surfaces. Native navigation and theme restoration tests PASS on emulator. Full screens, accessibility and financial flows follow later milestones. |
+| T03.3 Lock shell/encrypted Room feasibility | PARTIAL — Keystore primitive verified | Synthetic Android Keystore AES-GCM wrap/unwrap and tamper rejection PASS on API 37 emulator. No production credential store, financial storage, encrypted Room or biometric lock yet. |
+| T03.4 CI/reproducible tasks | PARTIAL | PowerShell Gradle helper, offline rebuild, privacy audit, emulator smoke runner; six native tests PASS. CI, lint and dependency locks pending. |
 | T03.5 Manifest audit | PARTIAL — verified debug static checks | Explicit OS backup exclusions, no network permissions and only launcher exported in merged debug manifest. Packaged APK permission check passed. Release and runtime audits pending. |
 
 ### Verification on 2027-01-01
@@ -129,10 +129,19 @@ No domain, database, security, Compose UI or Android device tests have been exec
 - Existing app identity com.example.spendlog retained until permanent identity is agreed. On-device launch, actual rendering, accessibility, encrypted Room, optional lock, lint and final dependency verification are not yet accepted. No ADB device was connected at discovery.
 - The shell intentionally shows no sample financial data, saves no transactions, and does not represent a working ledger. Theme state is saved across activity recreation but not persistently stored yet; native charts, calculator and delete/restore follow later ledger milestones.
 
+### T03 continuation — Navigation Compose and device smoke
+
+- Navigation Compose 2.9.8 replaces the manual destination/previous state. NavHost owns back stack and saved tab state, and nonfunctional entry remains disabled. Three native Compose UI tests cover add/back, analytics period, and accounts/settings; the existing application-context smoke remains.
+- The configured Medium_Phone_API_37.0 AVD was started without wiping or resetting data. ADB emulator-5554 reported boot completed and SDK 37.
+- Android Studio build PASS; debug application and instrumentation APK assembly PASS in offline Gradle mode after first dependency resolution. The combined connected-test Gradle task hit a terminal timeout during packaging, so both APKs were installed on the emulator with adb and the AndroidJUnitRunner invoked directly. All four tests passed (7.114s), while airplane mode was enabled; previous airplane-mode setting restored. Physical-phone acceptance still pending.
+- Hilt 2.59.2 / KSP 2.3.6, Java 17 target, and DataStore Preferences 1.2.1 integrated. Android Studio build PASS; both app and test APKs assembled with offline Gradle after first dependency resolution. Initial long terminal commands timed out during packaging; cached retries succeeded. Appearance store contains only a non-financial dark-mode preference.
+- Added appearance restoration test and independent synthetic Android Keystore AES-GCM test. All six instrumented tests PASS on API 37 emulator in airplane mode, 10.025s; theme change survives activity recreation, Keystore round-trip matches random 32-byte test secret and tampered ciphertext is rejected. Test alias removed, transient plaintext arrays cleared; prior theme/network state restored. Repeat with scripts/test-emulator.ps1 -Serial emulator-5554 after assembling both APKs.
+- Latest offline JVM unit-test task PASS; aapt APK permission dump confirms only the app-specific signature permission. Updated merged debug manifest audit PASS: no network permissions, automatic backup disabled, only launcher exported. Latest debug APK is 31,300,404 bytes. Room/SQLCipher, production key envelope lifecycle, actual authenticated lock, physical-device acceptance, full lint and release dependency audit remain pending.
+
 ## Next
 
 1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
 2. T02 approved and closed (design/prototype only).
-3. Continue T03: integrate Navigation Compose and Hilt, encrypted Room/Keystore proof and lock shell, finalize dependency verification, native smoke tests and lint, test the APK on an authorized Android 17 device in airplane mode.
+3. Continue T03: encrypted Room/SQLCipher proof with fail-closed Keystore-wrapped database key, lock shell, finalize dependency verification/CI/lint and test on an authorized physical Android 17 device in airplane mode.
 
 T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open.
