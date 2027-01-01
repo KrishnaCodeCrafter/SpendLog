@@ -114,10 +114,10 @@ No domain, database, security, Compose UI or Android device tests have been exec
 
 | Subtask | Status | Evidence / remaining work |
 |---|---|---|
-| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3, Activity Compose 1.8.2, Navigation Compose 2.9.8, Hilt 2.59.2/KSP 2.3.6, DataStore 1.2.1. Java 17 target; SDK 37/37/30 retained; dependency locks and Room/SQLCipher integration pending. |
+| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3, Activity Compose 1.8.2, Navigation Compose 2.9.8, Hilt 2.59.2/KSP 2.3.6, DataStore 1.2.1, Room 2.8.5, SQLite 2.7.0, SQLCipher Android 4.22.0. Java 17 target; SDK 37/37/30 retained; dependency locks and release license audit pending. |
 | T03.2 Compose theme/navigation/DI | VERIFIED (foundation scope) | Native NavHost, Hilt Application/Activity injection, DataStore appearance preference, Midnight Ledger dark/light theme; empty Home/History/Add/Analytics/Budgets/Accounts/Settings surfaces. Native navigation and theme restoration tests PASS on emulator. Full screens, accessibility and financial flows follow later milestones. |
-| T03.3 Lock shell/encrypted Room feasibility | PARTIAL — Keystore primitive verified | Synthetic Android Keystore AES-GCM wrap/unwrap and tamper rejection PASS on API 37 emulator. No production credential store, financial storage, encrypted Room or biometric lock yet. |
-| T03.4 CI/reproducible tasks | PARTIAL | PowerShell Gradle helper, offline rebuild, privacy audit, emulator smoke runner; six native tests PASS. CI, lint and dependency locks pending. |
+| T03.3 Lock shell/encrypted Room feasibility | PARTIAL — encrypted Room proof verified | Keystore-wrapped database passphrase and preserving SQLCipher factory, synthetic Room schema only; seven encrypted-storage instrumented tests PASS on API 37 emulator. Optional authenticated lock shell, physical-device/security acceptance and production ledger integration pending. |
+| T03.4 CI/reproducible tasks | PARTIAL | PowerShell Gradle helper, offline rebuild, privacy audit, emulator smoke runner; 13 native tests PASS. CI, lint and dependency locks pending. |
 | T03.5 Manifest audit | PARTIAL — verified debug static checks | Explicit OS backup exclusions, no network permissions and only launcher exported in merged debug manifest. Packaged APK permission check passed. Release and runtime audits pending. |
 
 ### Verification on 2027-01-01
@@ -138,10 +138,19 @@ No domain, database, security, Compose UI or Android device tests have been exec
 - Added appearance restoration test and independent synthetic Android Keystore AES-GCM test. All six instrumented tests PASS on API 37 emulator in airplane mode, 10.025s; theme change survives activity recreation, Keystore round-trip matches random 32-byte test secret and tampered ciphertext is rejected. Test alias removed, transient plaintext arrays cleared; prior theme/network state restored. Repeat with scripts/test-emulator.ps1 -Serial emulator-5554 after assembling both APKs.
 - Latest offline JVM unit-test task PASS; aapt APK permission dump confirms only the app-specific signature permission. Updated merged debug manifest audit PASS: no network permissions, automatic backup disabled, only launcher exported. Latest debug APK is 31,300,404 bytes. Room/SQLCipher, production key envelope lifecycle, actual authenticated lock, physical-device acceptance, full lint and release dependency audit remain pending.
 
+### T03.3 continuation — encrypted Room proof
+
+- Integrated Room 2.8.5, SQLite 2.7.0, SQLCipher Community Android 4.22.0 with KSP; artifact POM verifies coordinates and upstream license URL. Four packaged candidate ABIs were inspected in the SQLCipher AAR. License notices and physical-device verification remain release gates.
+- DatabaseKeyEnvelope uses a random 32-byte passphrase, Keystore AES-256/GCM, database-bound associated data, versioned fixed-size AtomicFile envelope in private no-backup storage and fail-closed missing/tampered key checks. EncryptedRoom forces keyed SQLCipher open, validates cipher_version, clears owned passphrase on close/failure. PreservingSqlCipherFactory supplies a non-destructive error handler and rejects deletion callbacks rather than relying on the library default. No real ledger/schema or key created at app startup.
+- Initial IDE compiler identified platform AtomicFile.exists incompatibility, corrected by checking base/legacy backup paths. Final Android Studio build PASS, KSP/test compilation and both debug APK builds PASS (cached offline retries after initial terminal packaging timeouts). API 37 emulator booted without wipe, page size 4096 bytes.
+- Full instrumented suite PASS, 13/13 tests, 14.945s, airplane mode enabled and restored. Seven added synthetic Room tests verify encrypted create/reopen, main/WAL plaintext marker absence, ordinary SQLite reader rejection, wrong passphrase with correct-key recovery, tampered envelope, missing envelope/alias, corruption without deletion, and orphaned WAL rejection. Original financial data not accessed; unique fixture aliases/files cleaned up.
+- Source/merged debug manifest and aapt permission audit PASS, no Internet or network-state permission; only app-specific signature permission. zipalign -c -P 16 4 PASS; direct ELF program-header checks of all 12 packaged native libraries across four ABIs found minimum PT_LOAD alignment 16384. These are static checks; 16 KB runtime acceptance remains pending. Debug APK size 40,002,628 bytes. Offline JVM test task PASS.
+- See specification/security/ENCRYPTED_STORAGE.md for key format, ownership, recovery and limitations. This is a tested feasibility adapter, not a production database, backup, migration or security release claim. Actual biometric/device credential gate remains next.
+
 ## Next
 
 1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
 2. T02 approved and closed (design/prototype only).
-3. Continue T03: encrypted Room/SQLCipher proof with fail-closed Keystore-wrapped database key, lock shell, finalize dependency verification/CI/lint and test on an authorized physical Android 17 device in airplane mode.
+3. Continue T03: optional authenticated UI lock shell (device credential fallback, fail-closed preferences, relock on background), finalize dependency verification/CI/lint and test on an authorized physical Android 17 device in airplane mode. T04 will integrate the verified encrypted adapter with the real ledger and migrations.
 
 T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open.
