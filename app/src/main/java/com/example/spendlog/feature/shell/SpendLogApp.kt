@@ -33,6 +33,10 @@ fun SpendLogApp(
     dark: Boolean,
     appearanceError: Boolean,
     onDarkChanged: (Boolean) -> Unit,
+    lockEnabled: Boolean = false,
+    lockBusy: Boolean = false,
+    lockError: String? = null,
+    onLockChange: (Boolean) -> Unit = {},
     onAppearanceChanged: (Boolean) -> Unit = {}
 ) {
     val navController = rememberNavController()
@@ -133,7 +137,20 @@ fun SpendLogApp(
                         if (appearanceError) {
                             Text("Could not save appearance. Please try again.", color = MaterialTheme.colorScheme.error)
                         }
-                        Panel("Privacy", "Offline by design", "No login or server. Local encrypted storage and optional device lock are pending implementation.")
+                        Card(shape = RoundedCornerShape(24.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Application lock", style = MaterialTheme.typography.titleMedium)
+                                Text(if (lockEnabled) "Enabled · locks when you leave the app" else "Disabled · optional device authentication",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                OutlinedButton(onClick = { onLockChange(!lockEnabled) }, enabled = !lockBusy,
+                                    modifier = Modifier.fillMaxWidth()) {
+                                    Text(if (lockEnabled) "Disable app lock" else "Enable app lock")
+                                }
+                                lockError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            }
+                        }
+                        Panel("Privacy", "Offline by design", "No login or server. Encrypted ledger foundation; transaction storage arrives in T04.")
                     }
                             }
                         }

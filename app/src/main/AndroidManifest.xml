@@ -5,6 +5,7 @@
     <!-- SpendLog has no network access; also remove transitive declarations. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
         android:name=".SpendLogApplication"
         android:allowBackup="false"
