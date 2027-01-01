@@ -6,11 +6,11 @@ Project: C:\D\SpendLog. IDE: Android Studio.
 
 ## T01 — Requirements and technical baseline
 
-**Status: IN_PROGRESS**
+**Status: BASELINE VERIFIED — physical-device confirmation deferred to T12 by user decision.**
 
 | Subtask | Status | Evidence / next action |
 |---|---|---|
-| T01.1 Device and SDK baseline | BLOCKED (physical check only) | Android 17 user-reported; API 37 compile/target and minimum API 30 configured, IDE build passes. ADB lists no device; connect and authorize a phone for SDK verification. |
+| T01.1 Device and SDK baseline | VERIFIED (emulator); physical DEFERRED | API 37 compile/target and minimum API 30 configured; Android 17 API 37 emulator verified. User explicitly deferred physical device acceptance to T12 on 2027-01-01. |
 | T01.2 Toolchain, dependencies and licenses | VERIFIED (current foundation) | AGP/Gradle/JBR baseline and actual compiler/KSP and transitive dependencies verified with strict checks in T03.1/T03.4; runtime license inventory complete at POM level. Future libraries and complete distribution notices remain release gates. |
 | T01.3 Threat model and schema review | VERIFIED (specification review) | Reference SQL and ledger contracts reviewed against domain invariants; security and OCR implementation proof remains T03/T11–T13. |
 | T01.4 Repository and documentation | VERIFIED | Initial local commit 17bd139 appeared during the session. README, Gradle helper, ignore rules and updated plan are tracked; Git author configured, no other outstanding changes at review. |
@@ -110,7 +110,7 @@ No domain, database, security, Compose UI or Android device tests have been exec
 
 ## T03 — Native application foundation
 
-**Status: IN_PROGRESS — first native Compose and privacy baseline built on 2027-01-01.**
+**Status: VERIFIED — T03 foundation closed on 2027-01-01. User approved emulator-based acceptance and deferred physical-device acceptance to T12.**
 
 | Subtask | Status | Evidence / remaining work |
 |---|---|---|
@@ -118,7 +118,7 @@ No domain, database, security, Compose UI or Android device tests have been exec
 | T03.2 Compose theme/navigation/DI | VERIFIED (foundation scope) | Native NavHost, Hilt Application/Activity injection, DataStore appearance preference, Midnight Ledger dark/light theme; empty Home/History/Add/Analytics/Budgets/Accounts/Settings surfaces. Native navigation and theme restoration tests PASS on emulator. Full screens, accessibility and financial flows follow later milestones. |
 | T03.3 Lock shell/encrypted Room feasibility | VERIFIED (foundation scope) | Keystore-wrapped passphrase and preserving SQLCipher factory, synthetic Room schema only; seven encrypted-storage tests PASS. Native optional lock gate/system prompt wired, nine lock-state JVM tests and two API 37 emulator lock-screen tests PASS. Real enrolled-credential acceptance, T12 security expansion and production ledger integration pending. |
 | T03.4 CI/reproducible tasks | VERIFIED (local foundation; hosted run pending) | End-to-end verify-local.ps1 PASS, including strict offline unit/debug/release lint and all three APK assemblies, 10 JVM tests, zero lint issues in both variants, both app APK audits, and 15/15 emulator tests in airplane mode. Manual-only CI configured with pinned actions; hosted run is not claimed. |
-| T03.5 Manifest audit | PARTIAL — debug and release static checks verified | Explicit OS backup exclusions, no network permissions and only launcher exported in both merged manifests; packaged APK permission/ZIP alignment checks pass. Runtime and physical-device audits pending. |
+| T03.5 Manifest audit | VERIFIED (foundation scope) | Source, both merged manifests, both packaged APKs and installed target debug app audited. Seven negative fixtures rejected. Explicit offline cold launch and 18/18 instrumentation tests PASS, airplane mode on, Wi-Fi off, no active default network. Real-device acceptance deferred to T12. |
 
 ### Verification on 2027-01-01
 
@@ -163,10 +163,17 @@ No domain, database, security, Compose UI or Android device tests have been exec
 - Debug, instrumentation and unsigned release APK assembly passed. Fresh strict-run XML: 10 JVM tests, zero failures/errors; debug and release lint both report No issues found. Source and both merged manifest audits PASS; both packaged APK allowlist and 16 KB ZIP alignment PASS. Expected manifest removal-marker and native strip warnings noted. Release APK is unsigned; runtime/physical-device checks remain later gates.
 - Final end-to-end scripts/verify-local.ps1 -EmulatorSerial emulator-5554 exited 0, PASS: SpendLog foundation verification. All 15 native instrumented tests passed in airplane mode (21.037s); previous airplane-mode setting restored. Final Android Studio IDE build PASS (isSuccess=true, problems=[]). No enrolled-credential or physical-device test performed.
 
+### T03.5 — final privacy and offline gate (2027-01-01)
+
+- User explicitly approved closing T03 against the emulator-based foundation gate and deferring real-device acceptance to T12. Only emulator-5554 was attached; no physical credential or positive OS prompt acceptance claimed.
+- Strengthened source/merged/APK audits: backup flag and both rule attachments, all backup domains excluded, no cross-platform transfer opt-in, explicit component exports, package and SDK identity, release not debuggable/test-only, and 16 KB ZIP alignment. Installed package tests verify permissions/denials, signature permission, backup flag, exported launcher, and actual packaged XML. Seven temporary negative audit fixtures rejected for intended reasons.
+- Final strict offline `scripts/verify-local.ps1 -EmulatorSerial emulator-5554` exited 0; BUILD SUCCESSFUL (4s cached), cold launcher start Status: ok (1743 ms); 18/18 instrumented tests PASS (21.015s) with airplane mode on, Wi-Fi disabled and no active default network. Prior airplane mode off and Wi-Fi enabled restored. All 10 JVM tests remain passing, debug/release lint clean, both app APK manifest and alignment audits PASS; Android Studio IDE build PASS, problems=[].
+- This satisfies plan.md T03 gate: APK starts offline, smoke passes, no Internet permission and encrypted Room prototype verified. No new runtime dependency, no data wipe, no real ledger and no hosted CI run. See specification/security/FOUNDATION_PRIVACY_GATE.md.
+
 ## Next
 
-1. Finish T01: connect/authorize Android 17 device; confirm permanent package ID before distribution. Initial dependency versions and strict locks verified in T03; complete notices and future dependency audits remain release gates. The initial Git baseline is established.
+1. T01 emulator baseline established; physical API 37 confirmation and real enrolled-credential acceptance deferred to T12 at user request. Confirm permanent package ID before distribution. Complete notices and future dependency audits remain release gates.
 2. T02 approved and closed (design/prototype only).
-3. T03.1–T03.4 foundation verified locally; run hosted CI only on explicit authorization. T03.5 final runtime/physical Android 17 acceptance (including real OS authentication) remains. T04 will integrate the verified encrypted adapter with the real ledger and migrations.
+3. T03.1–T03.5 foundation verified locally and closed. Run hosted CI only on explicit authorization. Next implement T04.1 production ledger Room entities, indices, views, and schema v1; retain all ledger invariants and non-destructive encryption contract.
 
-T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device remains open; final distribution dependency/license checks are deferred until all dependencies are implemented.
+T04–T16 remain PLANNED. Do not mark them verified without evidence. Physical device and enrolled credential verification explicitly deferred to T12. Final distribution dependency/license checks are deferred until all dependencies are implemented.

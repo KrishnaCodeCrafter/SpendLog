@@ -32,7 +32,7 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     .\scripts\gradle-local.ps1 :app:connectedDebugAndroidTest --offline
     ```
 
-    For the connected Gradle task, ensure only the intended test device is attached. Device tests use synthetic fixtures. To run the assembled APKs on the already-booted API 37 emulator in airplane mode, use `.\scripts\test-emulator.ps1 -Serial emulator-5554` (replace serial with the actual emulator serial); the script restores the previous network setting.
+    For the connected Gradle task, ensure only the intended test device is attached. Device tests use synthetic fixtures. To run the assembled APKs on the already-booted API 37 emulator, use `.\scripts\test-emulator.ps1 -Serial emulator-5554` (replace serial with the actual emulator serial). The runner accepts emulator serials only, enables airplane mode, disables Wi-Fi, verifies no active default network, cold-launches SpendLog, runs its tests, and restores prior airplane-mode and Wi-Fi states.
 4. Audit source privacy policy and, after assembling the app, the merged manifest:
 
     ```powershell
@@ -40,6 +40,6 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     .\scripts\audit-privacy.ps1 -MergedManifest app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
     ```
 
-    The script checks backup rules, network permission removal and exported components. The foundation verification script also checks the packaged application APK permissions and ZIP alignment; physical-device acceptance remains separate.
+    The script checks backup rules and references, network permission removal and explicit component exports. The foundation verification script also checks packaged application APK permissions, backup flag, exports, SDK identity, release debuggability and ZIP alignment; seven temporary negative fixtures must be rejected. See [foundation privacy gate](specification/security/FOUNDATION_PRIVACY_GATE.md). Physical-device acceptance is deferred to T12 by user decision.
 
 Do not commit signing keys, local.properties, receipt images, databases, exports, backups or financial data. Never add remote telemetry or an Internet permission to the application. Commit only reviewed project changes; no remote push is performed by the development workflow.

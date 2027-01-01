@@ -11,10 +11,10 @@
 From the project root in Windows PowerShell:
 - `./scripts/verify-local.ps1` (offline, cached dependencies required).
 - `./scripts/verify-local.ps1 -Online` (first approved dependency acquisition only; the application remains offline).
-- `./scripts/verify-local.ps1 -EmulatorSerial emulator-5554` (optional; only the intended emulator, synthetic tests in airplane mode).
+- `./scripts/verify-local.ps1 -EmulatorSerial emulator-5554` (optional; only the intended emulator, synthetic tests with airplane mode enabled, Wi-Fi disabled and no active default network; restores prior settings).
 - `./scripts/dependency-license-report.ps1` (regenerate release runtime POM inventory from the local Gradle cache).
 
-The verification script runs JVM tests, debug and release lint, application and instrumentation APK assembly, and audits source backup rules, merged manifests, packaged permission allowlist and 16 KB ZIP alignment on both application APKs. Release output is unsigned, not a distributable release. Byte-identical APK reproduction and runtime 16 KB support are not established by this gate.
+The verification script runs JVM tests, debug and release lint, application and instrumentation APK assembly, and audits source backup rules, merged manifests, packaged permission allowlist, backup flag/references, exported launcher, SDK identity and 16 KB ZIP alignment on both application APKs. Release debuggability/test-only flags are rejected, and seven negative audit fixtures run in both local and hosted verification. Release output is unsigned, not a distributable release. Byte-identical APK reproduction and runtime 16 KB support are not established by this gate.
 
 ## CI
 Manual workflow_dispatch only, Windows runner, Java 25, exact SDK package IDs, read-only repository access, no secrets/signing/deployment; no push or hosted execution initiated. Hosted environment (including installed SDK package availability/licensing and JDK distribution) remains to be verified on first authorized run. Workflow actions are pinned to the full hashes resolved from their upstream v6/v5 refs during this milestone.
