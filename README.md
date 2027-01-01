@@ -23,6 +23,14 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     ```
 
    First dependency resolution may require internet access on the development machine; omit --offline only when acquiring approved build dependencies. This does not permit Internet access in the app.
-3. For device tests, connect an approved Android phone via USB, enable developer options and USB debugging, and accept the connection prompt. Do not uninstall or reset any device containing real expenses. A launcher activity and functional screens will be added in later milestones.
+3. For device tests, connect an approved Android phone via USB, enable developer options and USB debugging, and accept the connection prompt. Do not uninstall or reset any device containing real expenses. The Compose launcher now contains a preliminary navigation shell and empty screens; financial persistence and transaction entry remain disabled until the ledger is ready.
+4. Audit source privacy policy and, after assembling the app, the merged manifest:
+
+    ```powershell
+    .\scripts\audit-privacy.ps1
+    .\scripts\audit-privacy.ps1 -MergedManifest app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+    ```
+
+    The script checks backup rules, network permission removal and exported components. APK and physical-device audits remain separate acceptance checks.
 
 Do not commit signing keys, local.properties, receipt images, databases, exports, backups or financial data. Never add remote telemetry or an Internet permission to the application. Commit only reviewed project changes; no remote push is performed by the development workflow.

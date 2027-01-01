@@ -108,10 +108,31 @@ No domain, database, security, Compose UI or Android device tests have been exec
 - Demo date 31 December 2026; golden fixture gross ₹1,100, refunds ₹100, net ₹1,000, average ₹32.26 over 31 days. Record ₹250 → net ₹1,250 and average ₹40.32; weekly example includes zero-spend elapsed days. No real data, persistence, backend, OCR, security lock, import/export or native app logic.
 - No Gradle dependency, Android app code, or package/signing identity modifications in T02.
 
+## T03 — Native application foundation
+
+**Status: IN_PROGRESS — first native Compose and privacy baseline built on 2027-01-01.**
+
+| Subtask | Status | Evidence / remaining work |
+|---|---|---|
+| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Existing single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3 and Activity Compose 1.8.2. SDK 37/37/30 retained; full dependency locking and additional integrations pending. |
+| T03.2 Compose theme/navigation/DI | PARTIAL — shell built | Native MainActivity, Midnight Ledger dark/light tokens, preliminary in-memory navigation, Home/History/Add/Analytics/Budgets/Accounts/Settings empty surfaces. Navigation Compose, Hilt, full design coverage, persistent appearance preferences and native UI verification remain pending. |
+| T03.3 Lock shell/encrypted Room feasibility | PLANNED | No financial storage or lock claims. Prove encrypted Room and Keystore on Android before storing transactions. |
+| T03.4 CI/reproducible tasks | PARTIAL | Existing PowerShell Gradle helper, offline rebuild and privacy audit script. CI, lint, app-specific UI/instrumentation tests and dependency locks pending. |
+| T03.5 Manifest audit | PARTIAL — verified debug static checks | Explicit OS backup exclusions, no network permissions and only launcher exported in merged debug manifest. Packaged APK permission check passed. Release and runtime audits pending. |
+
+### Verification on 2027-01-01
+
+- Android Studio build of Compose shell: PASS, no problems. CLI Kotlin compilation and debug APK assembly: PASS after development dependency resolution; cached offline repeat with configuration cache: PASS.
+- Starter JVM test suite: 1 test, zero failures/errors. This is not a ledger or UI smoke test. Debug APK from app/build/outputs/apk/debug/app-debug.apk (27,859,401 bytes).
+- scripts/audit-privacy.ps1: source and merged-debug manifest checks PASS; synthetic Internet-permission injection rejected. aapt dump permissions on APK lists only app-specific signature permission DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; no INTERNET or ACCESS_NETWORK_STATE.
+- Removed unnecessary external profile-installer benchmark receiver; normal startup initializer retained. Manifest merger warns that network removal markers match no current dependencies (intentional defense in depth); debug packaging retained an unstripped AndroidX graphics native library.
+- Existing app identity com.example.spendlog retained until permanent identity is agreed. On-device launch, actual rendering, accessibility, encrypted Room, optional lock, lint and final dependency verification are not yet accepted. No ADB device was connected at discovery.
+- The shell intentionally shows no sample financial data, saves no transactions, and does not represent a working ledger. Theme state is saved across activity recreation but not persistently stored yet; native charts, calculator and delete/restore follow later ledger milestones.
+
 ## Next
 
 1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
 2. T02 approved and closed (design/prototype only).
-3. T03 IN_PROGRESS: Compose foundation, navigation, privacy-safe manifest/storage and encrypted DB proof of concept. Build and test after each accepted change.
+3. Continue T03: integrate Navigation Compose and Hilt, encrypted Room/Keystore proof and lock shell, finalize dependency verification, native smoke tests and lint, test the APK on an authorized Android 17 device in airplane mode.
 
 T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open.
