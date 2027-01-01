@@ -11,7 +11,7 @@ Project: C:\D\SpendLog. IDE: Android Studio.
 | Subtask | Status | Evidence / next action |
 |---|---|---|
 | T01.1 Device and SDK baseline | BLOCKED (physical check only) | Android 17 user-reported; API 37 compile/target and minimum API 30 configured, IDE build passes. ADB lists no device; connect and authorize a phone for SDK verification. |
-| T01.2 Toolchain, dependencies and licenses | IN_PROGRESS | AGP/Gradle/JBR baseline verified; dependency candidates and privacy/licensing choices documented below. Exact compiler/KSP and transitive dependency resolution still pending the T03 integration check. |
+| T01.2 Toolchain, dependencies and licenses | VERIFIED (current foundation) | AGP/Gradle/JBR baseline and actual compiler/KSP and transitive dependencies verified with strict checks in T03.1/T03.4; runtime license inventory complete at POM level. Future libraries and complete distribution notices remain release gates. |
 | T01.3 Threat model and schema review | VERIFIED (specification review) | Reference SQL and ledger contracts reviewed against domain invariants; security and OCR implementation proof remains T03/T11–T13. |
 | T01.4 Repository and documentation | VERIFIED | Initial local commit 17bd139 appeared during the session. README, Gradle helper, ignore rules and updated plan are tracked; Git author configured, no other outstanding changes at review. |
 
@@ -114,11 +114,11 @@ No domain, database, security, Compose UI or Android device tests have been exec
 
 | Subtask | Status | Evidence / remaining work |
 |---|---|---|
-| T03.1 Gradle/module scaffold | PARTIAL — native scaffold built | Single app module, Kotlin Compose compiler 2.2.10, Compose BOM 2026.02.01, Material 3, Activity Compose 1.8.2, Navigation Compose 2.9.8, Hilt 2.59.2/KSP 2.3.6, DataStore 1.2.1, Room 2.8.5, SQLite 2.7.0, SQLCipher Android 4.22.0. Java 17 target; SDK 37/37/30 retained; dependency locks and release license audit pending. |
+| T03.1 Gradle/module scaffold | VERIFIED (foundation scope) | Existing single app module and pinned dependencies retained; Java 17 target; SDK 37/37/30 and Build Tools 36.0.0. Strict dependency locks and SHA-256 verification pass the offline build/test/lint tasks. Release runtime license inventory covers 144 coordinates; final bundled notices remain a distribution gate. |
 | T03.2 Compose theme/navigation/DI | VERIFIED (foundation scope) | Native NavHost, Hilt Application/Activity injection, DataStore appearance preference, Midnight Ledger dark/light theme; empty Home/History/Add/Analytics/Budgets/Accounts/Settings surfaces. Native navigation and theme restoration tests PASS on emulator. Full screens, accessibility and financial flows follow later milestones. |
 | T03.3 Lock shell/encrypted Room feasibility | VERIFIED (foundation scope) | Keystore-wrapped passphrase and preserving SQLCipher factory, synthetic Room schema only; seven encrypted-storage tests PASS. Native optional lock gate/system prompt wired, nine lock-state JVM tests and two API 37 emulator lock-screen tests PASS. Real enrolled-credential acceptance, T12 security expansion and production ledger integration pending. |
-| T03.4 CI/reproducible tasks | PARTIAL | PowerShell Gradle helper, offline rebuild, privacy audit, emulator smoke runner; 15 native and 10 JVM tests PASS. CI, lint and dependency locks pending. |
-| T03.5 Manifest audit | PARTIAL — verified debug static checks | Explicit OS backup exclusions, no network permissions and only launcher exported in merged debug manifest. Packaged APK permission check passed. Release and runtime audits pending. |
+| T03.4 CI/reproducible tasks | VERIFIED (local foundation; hosted run pending) | End-to-end verify-local.ps1 PASS, including strict offline unit/debug/release lint and all three APK assemblies, 10 JVM tests, zero lint issues in both variants, both app APK audits, and 15/15 emulator tests in airplane mode. Manual-only CI configured with pinned actions; hosted run is not claimed. |
+| T03.5 Manifest audit | PARTIAL — debug and release static checks verified | Explicit OS backup exclusions, no network permissions and only launcher exported in both merged manifests; packaged APK permission/ZIP alignment checks pass. Runtime and physical-device audits pending. |
 
 ### Verification on 2027-01-01
 
@@ -155,10 +155,18 @@ No domain, database, security, Compose UI or Android device tests have been exec
 - Source/merged manifest and APK permission audit PASS: USE_BIOMETRIC and app-specific signature permission only; no Internet/network permission. Automatic backup disabled, only launcher exported. zipalign -c -P 16 4 PASS; latest debug APK 40,105,193 bytes.
 - T03.3 foundation accepted (lock shell plus encrypted Room feasibility), not a full production security claim. The emulator has no enrolled system credential: genuine positive OS authentication with device PIN/biometric, process-death and lockout/enrollment changes need user-configured test device/physical phone verification. T12 will expand the lock and T03 final gate still requires outstanding foundation checks. See specification/security/APPLICATION_LOCK.md.
 
+### T03.1/T03.4 continuation — build controls
+
+- Explicit Build Tools 36.0.0; removed unused starter resources and dependency aliases; narrowly scoped MissingClass suppression to the intentionally removed profiling receiver. Initial debug lint failed with 1 error and 10 warnings; subsequent debug lint report states No issues found.
+- Offline Gradle dependency report and actual build task bootstrap generated lock state successfully (including the previously missing androidApis empty configuration). SHA-256 verification metadata covers 488 components, 783 hash entries, no blanket trusted artifacts. Initial bootstrap timeouts left busy build daemons; one identified stale daemon was stopped. Eventual bootstrap BUILD SUCCESSFUL in 5m 50s; normal strict offline Gradle repeat without write flags BUILD SUCCESSFUL in 4m 25s (daemon output verified despite IDE terminal timeout). Lock and metadata timestamps unchanged during strict run.
+- Added scripts/verify-local.ps1 (two-worker cap), scripts/audit-apk.ps1, scripts/dependency-license-report.ps1, and .github/workflows/android-verification.yml (workflow_dispatch, immutable action pins from upstream refs, read-only permission, no push or hosted execution). See specification/dependencies/BUILD_VERIFICATION.md. License inventory covers 144 release runtime coordinates, all with direct/inherited POM declarations; ListenableFuture inherits Apache 2.0 from guava-parent. Final redistribution notices and native component license review remain required before release.
+- Debug, instrumentation and unsigned release APK assembly passed. Fresh strict-run XML: 10 JVM tests, zero failures/errors; debug and release lint both report No issues found. Source and both merged manifest audits PASS; both packaged APK allowlist and 16 KB ZIP alignment PASS. Expected manifest removal-marker and native strip warnings noted. Release APK is unsigned; runtime/physical-device checks remain later gates.
+- Final end-to-end scripts/verify-local.ps1 -EmulatorSerial emulator-5554 exited 0, PASS: SpendLog foundation verification. All 15 native instrumented tests passed in airplane mode (21.037s); previous airplane-mode setting restored. Final Android Studio IDE build PASS (isSuccess=true, problems=[]). No enrolled-credential or physical-device test performed.
+
 ## Next
 
-1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
+1. Finish T01: connect/authorize Android 17 device; confirm permanent package ID before distribution. Initial dependency versions and strict locks verified in T03; complete notices and future dependency audits remain release gates. The initial Git baseline is established.
 2. T02 approved and closed (design/prototype only).
-3. T03.3 foundation verified. Continue T03.4 CI/reproducible tasks, dependency locks and lint; T03.5 final manifest/permission audit and authorized physical Android 17 acceptance (including real OS authentication). T04 will integrate the verified encrypted adapter with the real ledger and migrations.
+3. T03.1–T03.4 foundation verified locally; run hosted CI only on explicit authorization. T03.5 final runtime/physical Android 17 acceptance (including real OS authentication) remains. T04 will integrate the verified encrypted adapter with the real ledger and migrations.
 
-T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open.
+T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device remains open; final distribution dependency/license checks are deferred until all dependencies are implemented.

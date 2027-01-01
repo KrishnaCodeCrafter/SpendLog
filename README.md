@@ -23,6 +23,8 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     ```
 
    First dependency resolution may require internet access on the development machine; omit --offline only when acquiring approved build dependencies. This does not permit Internet access in the app.
+
+   The foundation verification entry point is `./scripts/verify-local.ps1`; add `-Online` only for approved first-time dependency acquisition, or `-EmulatorSerial emulator-5554` for the optional emulator regression. See [dependency and build verification](specification/dependencies/BUILD_VERIFICATION.md) for the lockfiles, checksum policy, license inventory and manual GitHub Actions workflow. The release APK produced by this task is unsigned.
 3. For device tests, start the configured Android emulator or connect an approved Android phone via USB, enable developer options and USB debugging, and accept the connection prompt. Do not uninstall or reset any device containing real expenses. The Compose launcher now uses Navigation Compose and empty screens; financial persistence and transaction entry remain disabled until the encrypted ledger is ready.
 
     ```powershell
@@ -38,6 +40,6 @@ For the T02 prototype review, use the screen picker, theme toggle, 200% text tog
     .\scripts\audit-privacy.ps1 -MergedManifest app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
     ```
 
-    The script checks backup rules, network permission removal and exported components. APK and physical-device audits remain separate acceptance checks.
+    The script checks backup rules, network permission removal and exported components. The foundation verification script also checks the packaged application APK permissions and ZIP alignment; physical-device acceptance remains separate.
 
 Do not commit signing keys, local.properties, receipt images, databases, exports, backups or financial data. Never add remote telemetry or an Internet permission to the application. Commit only reviewed project changes; no remote push is performed by the development workflow.

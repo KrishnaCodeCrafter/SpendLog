@@ -1,0 +1,30 @@
+name: Android foundation verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Provision pinned SDK packages
+        shell: pwsh
+        run: |
+          $sdk = $env:ANDROID_HOME
+          if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
+          if (-not $sdk) { throw 'Android SDK not installed on runner' }
+          $manager = Get-ChildItem (Join-Path $sdk 'cmdline-tools') -Recurse -Filter sdkmanager.bat | Select-Object -First 1
+          if (-not $manager) { throw 'SDK command-line tools unavailable' }
+          & $manager.FullName --install 'platforms;android-37.0' 'build-tools;36.0.0'
+          if ($LASTEXITCODE -ne 0) { throw 'SDK installation failed' }
+      - name: Unit tests, lint, APK builds and privacy checks
+        shell: pwsh
+        run: ./scripts/verify-local.ps1 -Online

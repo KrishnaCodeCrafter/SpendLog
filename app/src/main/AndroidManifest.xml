@@ -17,7 +17,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SpendLog">
         <!-- Keep the normal profile initializer, but expose no benchmark receiver. -->
-        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" tools:node="remove" />
+        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:node="remove" tools:ignore="MissingClass" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

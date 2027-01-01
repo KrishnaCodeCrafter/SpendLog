@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.spendlog"
+    buildToolsVersion = "36.0.0"
     compileSdk {
         version = release(37)
     }
@@ -36,6 +37,15 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+    }
+}
+
+dependencyLocking {
+    lockAllConfigurations()
+    lockMode.set(LockMode.STRICT)
 }
 
 dependencies {
