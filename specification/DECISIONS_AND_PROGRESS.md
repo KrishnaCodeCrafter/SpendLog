@@ -89,7 +89,7 @@ No domain, database, security, Compose UI or Android device tests have been exec
 
 ## T02 — Design system and screen prototypes
 
-**Status: IN_PROGRESS — awaiting user visual approval (T02.5).**
+**Status: VERIFIED — Midnight Ledger design approved by Krishna on 2027-01-01.**
 
 | Subtask | Status | Evidence |
 |---|---|---|
@@ -97,7 +97,7 @@ No domain, database, security, Compose UI or Android device tests have been exec
 | T02.2 Screen wireframes S01–S47 | VERIFIED (design scope) | SCREEN_WIREFRAMES.md and 47 distinct prototype routes; 18 interactive/higher-fidelity screens, 29 structural wireframes. |
 | T02.3 Clickable entry → history → analytics | VERIFIED (prototype) | prototype.html: calculator, save, category/account, expense/income/transfer, history, period analytics, daily average, drill-down, delete/restore; synthetic in-memory ledger only. |
 | T02.4 Empty/error/large-font states | VERIFIED (prototype review) | Empty/retry demo, 200% text and both themes; document permission/destructive/archived/lock states; sample contrast review, browser checks and visual inspection. Native TalkBack/layout audit pending later phases. |
-| T02.5 User approval | BLOCKED (user review) | Open specification/design/prototype.html locally and approve or request changes. No native UI implementation until reviewed. |
+| T02.5 User approval | VERIFIED | User explicitly approved Midnight Ledger and instructed completion of T02 and progression to T03 on 2027-01-01. |
 
 ### T02 verification on 2027-01-01
 
@@ -111,7 +111,7 @@ No domain, database, security, Compose UI or Android device tests have been exec
 ## Next
 
 1. Finish T01: connect/authorize Android 17 device; confirm package ID before first launcher build, verify final dependency versions/lock. T02 design can proceed without a phone. The initial Git baseline is established.
-2. T02.5: user reviews Midnight Ledger prototype and approves or requests refinements.
-3. T03: Compose foundation, navigation, privacy-safe manifest/storage and encrypted DB proof of concept. Build and test after each accepted change.
+2. T02 approved and closed (design/prototype only).
+3. T03 IN_PROGRESS: Compose foundation, navigation, privacy-safe manifest/storage and encrypted DB proof of concept. Build and test after each accepted change.
 
-T03–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open; user may review the T02 prototype before connecting a phone.
+T04–T16 remain PLANNED. Do not mark them verified without evidence. T01 physical device and dependency checks remain open.
